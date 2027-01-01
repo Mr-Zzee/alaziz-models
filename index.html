@@ -234,7 +234,9 @@ let filter = 'all';
 
 function cardHTML(m){
   const s = SERIES[m.series];
-  return `<article class="card ${m.series}" data-id="${m.id}" data-series="${m.series}" data-num="${m.num}" data-title="${m.title}">
+  const slug = (m.series==='ar' ? 'arabic-' : 'islamic-') + String(m.num).padStart(2,'0');
+  const fname = m.title + (m.series==='ar' ? ' - عربي' : ' - تربية إسلامية') + '.pdf';
+  return `<article class="card ${m.series}" data-id="${m.id}" data-series="${m.series}" data-num="${m.num}" data-title="${m.title}" data-pdf="pdf/${slug}.pdf" data-file="${fname}">
     <div class="cover ${m.series}">
       <span class="cnum">${s.name}</span>
       <div class="num">${ar(m.num)}</div>
@@ -276,7 +278,13 @@ function openModel(card){
 grid.addEventListener('click', e=>{
   const card = e.target.closest('.card'); if(!card) return;
   const btn = e.target.closest('button[data-act]');
-  if(btn && btn.dataset.act==='download'){ location.href = SERIES[card.dataset.series].page; return; }
+  if(btn && btn.dataset.act==='download'){
+    const a = document.createElement('a');
+    a.href = card.dataset.pdf;
+    a.download = card.dataset.file;
+    document.body.appendChild(a); a.click(); a.remove();
+    return;
+  }
   openModel(card);
 });
 document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click', ev=>{
